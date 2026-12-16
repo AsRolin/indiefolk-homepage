@@ -3,40 +3,64 @@
 <title>IndieFolk</title>
 <style>
 *{margin:0;box-sizing:border-box}
-body{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:#02060f;color:#cfe8ff;min-height:100vh;overflow-x:hidden}
-#stars{position:fixed;inset:0;z-index:0}
+body{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;background:#01030a;color:#cfe8ff;min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0}
 .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px}
-.ring{width:min(64vw,340px);filter:drop-shadow(0 0 18px #38b6ff88);animation:spin 40s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-h1{font-size:clamp(42px,10vw,82px);letter-spacing:.14em;font-weight:800;color:#fff;text-shadow:0 0 24px #38b6ff,0 0 64px #38b6ff66;margin-top:10px}
-.sub{margin-top:16px;font-size:clamp(13px,3.6vw,18px);color:#7fd0ff;letter-spacing:.55em}
-.line{width:180px;height:1px;background:linear-gradient(90deg,transparent,#38b6ff,transparent);margin:30px auto}
+#hole{width:min(82vw,460px);height:min(82vw,460px)}
+h1{font-size:clamp(40px,10vw,80px);letter-spacing:.14em;font-weight:800;color:#fff;text-shadow:0 0 24px #ff9a3c88,0 0 64px #38b6ff55}
+.sub{margin-top:14px;font-size:clamp(13px,3.6vw,18px);color:#ffb066;letter-spacing:.55em}
+.line{width:180px;height:1px;background:linear-gradient(90deg,transparent,#ff9a3c,transparent);margin:28px auto}
 p{max-width:560px;line-height:2;color:#9db8d6;font-size:15px}
-.blink{animation:blink 1.1s steps(1) infinite;color:#38b6ff}
+.blink{animation:blink 1.1s steps(1) infinite;color:#ffb066}
 @keyframes blink{50%{opacity:0}}
-.links{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-a.btn{color:#02060f;background:#38b6ff;text-decoration:none;padding:12px 30px;border-radius:4px;font-weight:700;letter-spacing:.15em;box-shadow:0 0 22px #38b6ff66}
+.links{margin-top:36px}
+a.btn{color:#01030a;background:#ffb066;text-decoration:none;padding:12px 30px;border-radius:4px;font-weight:700;letter-spacing:.15em;box-shadow:0 0 22px #ff9a3c66}
 footer{position:relative;z-index:1;padding:26px;text-align:center;color:#4d6a8a;font-size:12px;letter-spacing:.3em}
 </style></head><body>
-<canvas id="stars"></canvas>
+<canvas id="bg"></canvas>
 <section class="hero">
-<svg class="ring" viewBox="0 0 400 400" fill="none">
-<circle cx="200" cy="200" r="168" stroke="#38b6ff" stroke-width="2" stroke-dasharray="10 14" opacity=".7"/>
-<path d="M60 300 A168 168 0 0 1 340 300" stroke="#ffd278" stroke-width="5" stroke-linecap="round"/>
-<circle cx="200" cy="32" r="8" fill="#ffe6a0"/>
-<circle cx="200" cy="200" r="4" fill="#7fd0ff"/>
-</svg>
+<canvas id="hole" width="920" height="920"></canvas>
 <h1>INDIEFOLK</h1>
-<div class="sub">信 号 已 接 入</div>
+<div class="sub">事 件 视 界</div>
 <div class="line"></div>
-<p>&gt; 来自山西的坐标<br>&gt; 在星图上留一个名字<span class="blink">_</span></p>
+<p>&gt; 光也逃不掉的地方<br>&gt; 信号从这里出发<span class="blink">_</span></p>
 <div class="links"><a class="btn" href="https://github.com/AsRolin">GITHUB</a></div>
 </section>
 <footer>INDIEFOLK.LOC.CC · EST. 2026</footer>
 <script>
-const c=document.getElementById('stars'),x=c.getContext('2d');let w,h,s=[];
-function rs(){w=c.width=innerWidth;h=c.height=innerHeight;s=Array.from({length:220},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.3,v:Math.random()*.25+.05}))}
+// starfield
+const bg=document.getElementById('bg'),bx=bg.getContext('2d');let W,H,stars=[];
+function rs(){W=bg.width=innerWidth;H=bg.height=innerHeight;stars=Array.from({length:240},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,v:Math.random()*.22+.04}))}
 rs();addEventListener('resize',rs);
-(function loop(){x.clearRect(0,0,w,h);for(const p of s){p.y+=p.v;if(p.y>h){p.y=0;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='rgba(190,225,255,.85)';x.fill()}requestAnimationFrame(loop)})();
+// black hole: accretion disk particles spiralling in
+const hc=document.getElementById('hole'),hx=hc.getContext('2d'),CX=460,CY=460;
+let parts=[];
+function spawn(){const a=Math.random()*Math.PI*2,r=190+Math.random()*240;return{a,r,vr:-(0.25+Math.random()*0.5),va:(2.6/Math.pow(r/140,1.5))*0.016,s:Math.random()*2.6+0.8}}
+for(let i=0;i<900;i++){const p=spawn();p.r=120+Math.random()*310;parts.push(p)}
+function draw(){
+ bx.clearRect(0,0,W,H);
+ for(const p of stars){p.y+=p.v;if(p.y>H){p.y=0;p.x=Math.random()*W}bx.beginPath();bx.arc(p.x,p.y,p.r,0,7);bx.fillStyle='rgba(190,225,255,.8)';bx.fill()}
+ hx.clearRect(0,0,920,920);
+ // glow
+ const g=hx.createRadialGradient(CX,CY,60,CX,CY,430);
+ g.addColorStop(0,'rgba(255,150,50,.28)');g.addColorStop(.45,'rgba(255,110,30,.10)');g.addColorStop(1,'rgba(0,0,0,0)');
+ hx.fillStyle=g;hx.fillRect(0,0,920,920);
+ // disk particles (flattened ellipse)
+ for(const p of parts){
+   p.a+=p.va;p.r+=p.vr*(140/p.r);
+   if(p.r<118)Object.assign(p,spawn());
+   const x=CX+Math.cos(p.a)*p.r, y=CY+Math.sin(p.a)*p.r*0.36;
+   const heat=Math.max(0,1-(p.r-118)/320);
+   const col=heat>0.66?'255,240,200':heat>0.33?'255,170,80':'255,110,40';
+   hx.beginPath();hx.arc(x,y,p.s*(0.6+heat),0,7);
+   hx.fillStyle=`rgba(${col},${0.25+heat*0.75})`;hx.fill();
+ }
+ // photon ring + event horizon
+ hx.beginPath();hx.arc(CX,CY,112,0,7);hx.fillStyle='#000';hx.fill();
+ hx.beginPath();hx.arc(CX,CY,114,0,7);hx.strokeStyle='rgba(255,220,170,.95)';hx.lineWidth=5;hx.shadowColor='#ff9a3c';hx.shadowBlur=34;hx.stroke();hx.shadowBlur=0;
+ hx.beginPath();hx.arc(CX,CY,126,0,7);hx.strokeStyle='rgba(255,150,60,.35)';hx.lineWidth=12;hx.stroke();
+ requestAnimationFrame(draw);
+}
+draw();
 </script>
 </body></html>
